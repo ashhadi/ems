@@ -1,11 +1,17 @@
 using EmployeeManagementSystem.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
+using EmployeeManagementSystem.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
     
