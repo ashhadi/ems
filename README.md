@@ -1,12 +1,8 @@
 # Employee Management System
 
-A small app to list, add, edit and delete employees.
+A small app for an HR team to keep track of employees: list and search them, add someone new, update their details, or remove them.
 
-| Layer | Technology |
-|---|---|
-| Database | SQL Server 2022, EF Core migrations |
-| Backend | ASP.NET Core Web API on .NET 10 |
-| Frontend | Angular 21, Reactive Forms, Angular Material |
+It's built with SQL Server, a .NET 10 Web API and Angular 21. I mostly work with Angular and Spring Boot, so .NET was the new part for me. The structure felt familiar, though: controllers, services, and EF Core where I'd normally use JPA.
 
 ![Employee list](docs/screenshots/list.png)
 
@@ -80,44 +76,52 @@ Validation errors (400) and duplicates (409) use the same format, with messages 
 }
 ```
 
-## Assumptions
+## What I assumed
 
-- The app is an internal tool for HR staff at a small company, so the list isn't paged.
-- Login is outside the brief. In production, the API would need authentication, and only HR roles should see salaries.
-- Each employee belongs to one department. Departments are fixed reference data.
-- HR assigns employee numbers. They can't be changed and are never reused.
-- Employees are added on or after their first day, so the hire date can't be in the future.
-- Phone numbers are Malaysian, and salaries are monthly amounts in ringgit.
+The brief left a few things open, so this is what I went with:
 
-## Design decisions
+- HR staff at a small company use it, so the whole list loads at once and the search runs in the browser.
+- There's no login because the brief doesn't mention one. A real version would need it, since this shows people's salaries.
+- An employee belongs to one department, and the list of departments rarely changes.
+- HR decides the employee numbers. A number can't be changed or given to someone else later.
+- You add people on or after their first day, so a hire date in the future is treated as a mistake.
+- Phone numbers are Malaysian, and salary is per month in ringgit.
 
-**Soft delete.** Deleting an employee sets `IsDeleted` instead of removing the row, because HR records are often needed later for audit or payroll questions. A query filter hides deleted rows everywhere, so no query can forget the condition. The downside is that personal data stays in the database, so a real system would need a retention policy.
+## Why I built it this way
 
-**Status is separate from delete.** An employee who resigned is still a valid record and stays in the list as "Resigned". Delete is for removing an entry from the system.
+### Deleting doesn't really delete
 
-**Unique values are enforced by the database.** Checking for a duplicate email in code would let two simultaneous requests both pass. The unique index decides, and the API turns its error into a 409. The email index covers only employees who aren't deleted, so a returning employee can use the same email again.
+HR often needs old records for audit or payroll questions, so deleting an employee only marks the row as deleted. EF Core then leaves those rows out of every query, which means I can't forget to filter them somewhere. The catch is that personal data stays in the database, so a real system would need a rule for when to remove it for good.
 
-**Departments have their own table.** With free text, "HR" and "Human Resources" would become two departments.
+Resigning is different from being deleted. Someone who resigned stays in the list with that status. Delete is more for "this entry shouldn't be here".
 
-**Controller → Service → DbContext.** Controllers handle HTTP and services hold the logic. There's no repository layer because EF Core's `DbSet` already does that job, and another layer would add code without a benefit at this size.
+### The database decides what's a duplicate
 
-**Separate request and response types.** The API never exposes the database entity. Creating and updating also use different types: the employee number is accepted only on create, and the status only on update, because new employees always start as Active.
+I could check whether an email exists before saving, but two people saving at the same moment could both pass that check. So there's a unique index, and the API turns the database error into a 409 with a message for that field. The form shows it under the email box and keeps what you typed.
 
-**Validation on both sides.** The Angular form gives quick feedback. The API checks everything again because it can't trust the client.
-
-**Server errors appear on the form.** A 400 or 409 from the API is shown under the field it belongs to, so the user can see what to fix without losing their input.
+The index ignores deleted employees, so someone who comes back can use their old email.
 
 ![Duplicate email shown on the form](docs/screenshots/form.png)
 
-**One form for add and edit.** The fields and rules are nearly the same, so one component handles both and they can't drift apart.
+### No repository layer
 
-**Every screen handles failure.** The list and form show a message with a "Try again" button if the API can't be reached. Delete asks for confirmation first, and treats a 404 as already deleted.
+Controllers call services, and services use the `DbContext` directly. EF Core already does what a repository would do, so another layer here would only be more code to read.
 
-## With more time
+### Smaller choices
 
-- Login and role-based access
-- Automated tests for the service and the form
-- Paging, sorting and search in the list
+- Departments have their own table. With free text you end up with both "HR" and "Human Resources".
+- Add and edit share one form because the fields are nearly the same.
+- The API has separate types for creating and updating. You can only set the employee number when creating, and the status only when updating, because everyone starts as Active.
+- The coloured circles in the list go by department, so people in the same team share a colour.
+- Length of service is hidden for people who resigned. I don't store their last day, so the number would be wrong.
+
+## What I'd do next
+
+There are no automated tests yet, so I'd start there, with the service and the form. After that:
+
+- Login, and limiting who can see salaries
+- A last working day for people who resign
 - A `rowversion` column, so two people editing the same employee can't overwrite each other
-- A record of who changed what, and when
-- Docker Compose to start everything with one command
+- A history of who changed what
+- Paging, if the list gets long
+- Docker Compose, to start everything with one command

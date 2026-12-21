@@ -1,9 +1,11 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
@@ -12,10 +14,21 @@ import { filter, finalize, switchMap } from 'rxjs';
 import { Employee, EmployeeStatus, STATUS_LABELS } from '../../models/employee.model';
 import { EmployeeService } from '../../services/employee.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { lengthOfService, matchesSearch, summarise } from './employee-list.helpers';
 
 @Component({
   selector: 'app-employee-list',
-  imports: [CurrencyPipe, DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule, RouterLink],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatTableModule,
+    RouterLink,
+  ],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.scss',
 })
@@ -29,7 +42,16 @@ export class EmployeeListComponent implements OnInit {
   readonly failed = signal(false);
   readonly deletingId = signal<number | null>(null);
 
-  readonly columns = ['employeeNo', 'name', 'email', 'department', 'position', 'salary', 'hireDate', 'status', 'actions'];
+  readonly search = signal('');
+  readonly summary = computed(() => summarise(this.employees()));
+  readonly visibleEmployees = computed(() =>
+    this.employees().filter((employee) => matchesSearch(employee, this.search().trim())),
+  );
+
+  // Makes the helper available to the template
+  readonly lengthOfService = lengthOfService;
+
+  readonly columns = ['employeeNo', 'name', 'department', 'position', 'salary', 'hireDate', 'status', 'actions'];
 
   ngOnInit(): void {
     this.load();
