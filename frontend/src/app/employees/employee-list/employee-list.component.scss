@@ -1,3 +1,9 @@
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .table-wrapper {
   overflow-x: auto;
 }
@@ -20,7 +26,7 @@ th {
   text-align: right;
 }
 
-visually-hidden {
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

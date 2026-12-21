@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import { filter, finalize, switchMap } from 'rxjs';
 import { Employee, EmployeeStatus, STATUS_LABELS } from '../../models/employee.model';
 import { EmployeeService } from '../../services/employee.service';
@@ -14,7 +15,7 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-
 
 @Component({
   selector: 'app-employee-list',
-  imports: [CurrencyPipe, DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule],
+  imports: [CurrencyPipe, DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule, RouterLink],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.scss',
 })

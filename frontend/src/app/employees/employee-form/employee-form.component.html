@@ -1,0 +1,95 @@
+<h1>{{ id ? 'Edit employee' : 'Add employee' }}</h1>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading form" />
+} @else if (loadError(); as message) {
+  <div class="message" role="alert">
+    <p>{{ message }}</p>
+    <button matButton="outlined" (click)="load()">Try again</button>
+    <a matButton routerLink="/employees">Back to list</a>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="fields">
+      <mat-form-field>
+        <mat-label>Employee number</mat-label>
+        <input matInput formControlName="employeeNo" />
+        @if (id) {
+          <mat-hint>Employee numbers can't be changed.</mat-hint>
+        }
+        <mat-error>{{ errorMessage(form.controls.employeeNo) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" />
+        <mat-error>{{ errorMessage(form.controls.email) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>First name</mat-label>
+        <input matInput formControlName="firstName" />
+        <mat-error>{{ errorMessage(form.controls.firstName) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Last name</mat-label>
+        <input matInput formControlName="lastName" />
+        <mat-error>{{ errorMessage(form.controls.lastName) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Phone (optional)</mat-label>
+        <input matInput type="tel" formControlName="phone" placeholder="012-3456789" />
+        <mat-error>{{ errorMessage(form.controls.phone) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Department</mat-label>
+        <mat-select formControlName="departmentId">
+          @for (department of departments(); track department.id) {
+            <mat-option [value]="department.id">{{ department.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ errorMessage(form.controls.departmentId) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Position</mat-label>
+        <input matInput formControlName="position" />
+        <mat-error>{{ errorMessage(form.controls.position) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Monthly salary (RM)</mat-label>
+        <input matInput type="number" step="0.01" formControlName="salary" />
+        <mat-error>{{ errorMessage(form.controls.salary) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Hire date</mat-label>
+        <input matInput type="date" [max]="today" formControlName="hireDate" />
+        <mat-error>{{ errorMessage(form.controls.hireDate) }}</mat-error>
+      </mat-form-field>
+
+      @if (id) {
+        <mat-form-field>
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            @for (status of statuses; track status[0]) {
+              <mat-option [value]="status[0]">{{ status[1] }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorMessage(form.controls.status) }}</mat-error>
+        </mat-form-field>
+      }
+    </div>
+
+    <div class="buttons">
+      <a matButton routerLink="/employees">Cancel</a>
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+}
