@@ -1,6 +1,49 @@
-@EmployeeManagementSystem.Api_HostAddress = http://localhost:5277
+@host = http://localhost:5277
 
-GET {{EmployeeManagementSystem.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{host}}/api/departments
 
 ###
+
+GET {{host}}/api/employees
+
+###
+
+GET {{host}}/api/employees/1
+
+###
+
+POST {{host}}/api/employees
+Content-Type: application/json
+
+{
+  "employeeNo": "EMP100",
+  "firstName": "Daniel",
+  "lastName": "Lim",
+  "email": "daniel.lim@example.com",
+  "phone": "012-9876543",
+  "position": "Sales Executive",
+  "salary": 4500,
+  "hireDate": "2025-02-03",
+  "departmentId": 4
+}
+
+###
+
+PUT {{host}}/api/employees/1
+Content-Type: application/json
+
+{
+  "firstName": "Aisyah",
+  "lastName": "Rahman",
+  "email": "aisyah.rahman@example.com",
+  "phone": "012-3456789",
+  "position": "Senior Software Engineer",
+  "salary": 7500,
+  "hireDate": "2024-03-01",
+  "departmentId": 1,
+  "status": "Active"
+}
+
+###
+
+DELETE {{host}}/api/employees/1
