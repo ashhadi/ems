@@ -1,61 +1,71 @@
 <h1>Employees</h1>
 
 @if (loading()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Loading employees" />
+<mat-progress-bar mode="indeterminate" aria-label="Loading employees" />
 } @else if (failed()) {
-  <div class="message" role="alert">
-    <p>Could not load employees. Check that the API is running.</p>
-    <button matButton="outlined" (click)="load()">Try again</button>
-  </div>
+<div class="message" role="alert">
+  <p>Could not load employees. Check that the API is running.</p>
+  <button matButton="outlined" (click)="load()">Try again</button>
+</div>
 } @else if (employees().length === 0) {
-  <p class="message">No employees yet.</p>
+<p class="message">No employees yet.</p>
 } @else {
-  <div class="table-wrapper">
-    <table mat-table [dataSource]="employees()">
-      <ng-container matColumnDef="employeeNo">
-        <th mat-header-cell *matHeaderCellDef>No.</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.employeeNo }}</td>
-      </ng-container>
+<div class="table-wrapper">
+  <table mat-table [dataSource]="employees()">
+    <ng-container matColumnDef="employeeNo">
+      <th mat-header-cell *matHeaderCellDef>No.</th>
+      <td mat-cell *matCellDef="let employee">{{ employee.employeeNo }}</td>
+    </ng-container>
 
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>Name</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.firstName }} {{ employee.lastName }}</td>
-      </ng-container>
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Name</th>
+      <td mat-cell *matCellDef="let employee">{{ employee.firstName }} {{ employee.lastName }}</td>
+    </ng-container>
 
-      <ng-container matColumnDef="email">
-        <th mat-header-cell *matHeaderCellDef>Email</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.email }}</td>
-      </ng-container>
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef>Email</th>
+      <td mat-cell *matCellDef="let employee">{{ employee.email }}</td>
+    </ng-container>
 
-      <ng-container matColumnDef="department">
-        <th mat-header-cell *matHeaderCellDef>Department</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.departmentName }}</td>
-      </ng-container>
+    <ng-container matColumnDef="department">
+      <th mat-header-cell *matHeaderCellDef>Department</th>
+      <td mat-cell *matCellDef="let employee">{{ employee.departmentName }}</td>
+    </ng-container>
 
-      <ng-container matColumnDef="position">
-        <th mat-header-cell *matHeaderCellDef>Position</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.position }}</td>
-      </ng-container>
+    <ng-container matColumnDef="position">
+      <th mat-header-cell *matHeaderCellDef>Position</th>
+      <td mat-cell *matCellDef="let employee">{{ employee.position }}</td>
+    </ng-container>
 
-      <ng-container matColumnDef="salary">
-        <th mat-header-cell *matHeaderCellDef class="number">Salary</th>
-        <td mat-cell *matCellDef="let employee" class="number">
-          {{ employee.salary | currency: 'MYR' : 'RM ' }}
-        </td>
-      </ng-container>
+    <ng-container matColumnDef="salary">
+      <th mat-header-cell *matHeaderCellDef class="number">Salary</th>
+      <td mat-cell *matCellDef="let employee" class="number">
+        {{ employee.salary | currency: 'MYR' : 'RM ' }}
+      </td>
+    </ng-container>
 
-      <ng-container matColumnDef="hireDate">
-        <th mat-header-cell *matHeaderCellDef>Hire date</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.hireDate | date: 'dd MMM yyyy' }}</td>
-      </ng-container>
+    <ng-container matColumnDef="hireDate">
+      <th mat-header-cell *matHeaderCellDef>Hire date</th>
+      <td mat-cell *matCellDef="let employee">{{ employee.hireDate | date: 'dd MMM yyyy' }}</td>
+    </ng-container>
 
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>Status</th>
-        <td mat-cell *matCellDef="let employee">{{ statusLabel(employee.status) }}</td>
-      </ng-container>
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let employee">{{ statusLabel(employee.status) }}</td>
+    </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="columns"></tr>
-      <tr mat-row *matRowDef="let row; columns: columns"></tr>
-    </table>
-  </div>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Actions</span></th>
+      <td mat-cell *matCellDef="let employee" class="actions">
+        <button matIconButton [attr.aria-label]="'Delete ' + employee.firstName + ' ' + employee.lastName"
+          [disabled]="deletingId() === employee.id" (click)="confirmDelete(employee)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+</div>
 }

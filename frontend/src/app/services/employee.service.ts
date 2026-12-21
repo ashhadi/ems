@@ -12,4 +12,8 @@ export class EmployeeService {
   getAll(): Observable<Employee[]> {
     return this.http.get<Employee[]>(this.url);
   }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
 }
