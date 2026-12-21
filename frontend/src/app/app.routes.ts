@@ -1,11 +1,16 @@
 import { Routes } from '@angular/router';
-import { EmployeeFormComponent } from './employees/employee-form/employee-form.component';
-import { EmployeeListComponent } from './employees/employee-list/employee-list.component';
+
+const loadEmployeeForm = () =>
+  import('./employees/employee-form/employee-form.component').then((m) => m.EmployeeFormComponent);
 
 export const routes: Routes = [
   { path: '', redirectTo: 'employees', pathMatch: 'full' },
-  { path: 'employees', component: EmployeeListComponent },
-  { path: 'employees/new', component: EmployeeFormComponent },
-  { path: 'employees/:id/edit', component: EmployeeFormComponent },
+  {
+    path: 'employees',
+    loadComponent: () =>
+      import('./employees/employee-list/employee-list.component').then((m) => m.EmployeeListComponent),
+  },
+  { path: 'employees/new', loadComponent: loadEmployeeForm },
+  { path: 'employees/:id/edit', loadComponent: loadEmployeeForm },
   { path: '**', redirectTo: 'employees' },
 ];
