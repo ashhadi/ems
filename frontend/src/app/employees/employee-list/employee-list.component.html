@@ -1,5 +1,10 @@
 <header>
-  <h1>Employees</h1>
+  <div>
+    <h1>Employees</h1>
+    @if (employees().length > 0) {
+      <p class="summary">{{ summary() }}</p>
+    }
+  </div>
   <a matButton="filled" routerLink="/employees/new">Add employee</a>
 </header>
 
@@ -11,10 +16,24 @@
     <button matButton="outlined" (click)="load()">Try again</button>
   </div>
 } @else if (employees().length === 0) {
-  <p class="message">No employees yet.</p>
+  <div class="message">
+    <p>No one here yet. Add your first employee to get started.</p>
+  </div>
 } @else {
+  <mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Search</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      placeholder="Name, department or position"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+  </mat-form-field>
+
   <div class="table-wrapper">
-    <table mat-table [dataSource]="employees()">
+    <table mat-table [dataSource]="visibleEmployees()">
       <ng-container matColumnDef="employeeNo">
         <th mat-header-cell *matHeaderCellDef>No.</th>
         <td mat-cell *matCellDef="let employee">{{ employee.employeeNo }}</td>
@@ -22,12 +41,18 @@
 
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef>Name</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.firstName }} {{ employee.lastName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="email">
-        <th mat-header-cell *matHeaderCellDef>Email</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.email }}</td>
+        <td mat-cell *matCellDef="let employee">
+          <div class="person">
+            <!-- The colour comes from the department, so colleagues share one -->
+            <span class="avatar" [class]="'avatar-' + (employee.departmentId % 5)" aria-hidden="true">
+              {{ employee.firstName[0] }}{{ employee.lastName[0] }}
+            </span>
+            <div>
+              <div class="name">{{ employee.firstName }} {{ employee.lastName }}</div>
+              <div class="secondary">{{ employee.email }}</div>
+            </div>
+          </div>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="department">
@@ -49,12 +74,22 @@
 
       <ng-container matColumnDef="hireDate">
         <th mat-header-cell *matHeaderCellDef>Hire date</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.hireDate | date: 'dd MMM yyyy' }}</td>
+        <td mat-cell *matCellDef="let employee">
+          <div>{{ employee.hireDate | date: 'dd MMM yyyy' }}</div>
+          <!-- We don't store a leaving date, so this would be wrong for someone who resigned -->
+          @if (employee.status !== 'Resigned') {
+            <div class="secondary">{{ lengthOfService(employee.hireDate) }}</div>
+          }
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef>Status</th>
-        <td mat-cell *matCellDef="let employee">{{ statusLabel(employee.status) }}</td>
+        <td mat-cell *matCellDef="let employee">
+          <span class="status" [class]="'status-' + employee.status">
+            {{ statusLabel(employee.status) }}
+          </span>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="actions">
@@ -80,6 +115,9 @@
 
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr *matNoDataRow>
+        <td class="message" [attr.colspan]="columns.length">No one matches "{{ search() }}".</td>
+      </tr>
     </table>
   </div>
 }

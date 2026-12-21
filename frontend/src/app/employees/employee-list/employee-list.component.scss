@@ -2,15 +2,115 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.summary {
+  margin: 4px 0 0;
+}
+
+.summary,
+.secondary {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.secondary {
+  font: var(--mat-sys-body-small);
+}
+
+.search {
+  width: 100%;
+  max-width: 360px;
+  margin-bottom: 16px;
 }
 
 .table-wrapper {
+  position: relative; // keeps the visually hidden header inside the scroll area
   overflow-x: auto;
 }
 
 td,
 th {
   white-space: nowrap;
+}
+
+td {
+  padding-block: 10px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.avatar-0 {
+  background: #fde2d4;
+  color: #7a2e0b;
+}
+
+.avatar-1 {
+  background: #cdeeea;
+  color: #00504b;
+}
+
+.avatar-2 {
+  background: #e4defa;
+  color: #43308a;
+}
+
+.avatar-3 {
+  background: #fbeab8;
+  color: #5c4300;
+}
+
+.avatar-4 {
+  background: #f9dbe6;
+  color: #7d1f45;
+}
+
+.status {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-Active {
+  background: #d7f0dc;
+  color: #14532d;
+}
+
+.status-OnLeave {
+  background: #ffe9bf;
+  color: #6b4000;
+}
+
+.status-Resigned {
+  background: #e4e6e6;
+  color: #444949;
 }
 
 .number {
