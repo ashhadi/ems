@@ -1,0 +1,17 @@
+.table-wrapper {
+  overflow-x: auto;
+}
+
+td,
+th {
+  white-space: nowrap;
+}
+
+.number {
+  text-align: right;
+}
+
+.message {
+  padding: 32px 0;
+  text-align: center;
+}
